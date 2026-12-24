@@ -34,5 +34,19 @@ if (posts.length < 1 || posts.length > 4 || posts.some((p) => typeof p !== "stri
   process.exit(1);
 }
 
+// Each address must be an X status URL, and no post may be listed twice:
+// the house reads exactly these posts, so a malformed or repeated address
+// would only waste one of the four slots.
+const statusUrl = /^https:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+$/;
+const addresses = posts as string[];
+if (addresses.some((p) => !statusUrl.test(p))) {
+  console.error("every POSTS.json address must be an X status URL");
+  process.exit(1);
+}
+if (new Set(addresses).size !== addresses.length) {
+  console.error("POSTS.json must not list the same post twice");
+  process.exit(1);
+}
+
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "POSTS.json"), raw);
